@@ -1,0 +1,14 @@
+{
+  "name": "trung-phan-labqc-kiem-soat-chat-luong",
+  "version": "1.0.0",
+  "private": false,
+  "license": "MIT",
+  "description": "Phần mềm Kiểm soát Chất lượng, Tính Kết quả Phân tích 2 lần lặp & Theo dõi Thiết bị/Hóa chất Lab miễn phí 100% — Trung Phan AI (Trạm AI Bình Dân)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

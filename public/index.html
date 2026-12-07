@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trung Phan LabQC v1.0.0 — Phần Mềm Kiểm Soát Chất Lượng & Tính Kết Quả Phân Tích (Miễn Phí)</title>
+  <style>
+    :root {
+      --bg: #f6f5fb;
+      --surface: #ffffff;
+      --surface-soft: #f0eef9;
+      --border: #ddd8ef;
+      --ink: #1e1638;
+      --muted: #5a5275;
+      --accent: #6d28d9;
+      --accent-dark: #4c1d95;
+      --accent-soft: #ede9fe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg); color: var(--ink); min-height: 100vh; line-height: 1.5;
+    }
+    .app-shell { display: grid; grid-template-columns: 258px 1fr; min-height: 100vh; }
+    .sidebar {
+      background: #1d1438; color: #ece8fa; padding: 20px 14px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .brand img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #c4b5fd; flex-shrink: 0; }
+    .brand-title { font-size: 15px; font-weight: 800; color: #fff; line-height: 1.2; }
+    .brand-sub { font-size: 11.5px; color: #c4b5fd; margin-top: 2px; }
+    .ver-pill { display: inline-block; background: rgba(196,181,253,0.18); color: #ddd6fe; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; margin: 0 8px; }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav button {
+      border: none; background: transparent; color: #d5cdf0; text-align: left;
+      padding: 11px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.14s ease;
+    }
+    .nav button:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav button.active { background: #8b5cf6; color: #fff; }
+    .sidebar-foot {
+      margin-top: auto; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 12px; font-size: 12px; color: #cbc1eb;
+    }
+    .sidebar-foot a { color: #c4b5fd; text-decoration: none; font-weight: 700; }
+
+    .main { padding: 20px 26px 56px; max-width: 1240px; width: 100%; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .page-title h1 { font-size: 22px; font-weight: 900; }
+    .page-title p { font-size: 13px; color: var(--muted); }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-soft { background: var(--accent-soft); border-color: #c4b5fd; color: var(--accent-dark); }
+    .btn-amber { background: var(--amber-soft); border-color: #fcd34d; color: #92400e; }
+    .btn-danger { background: var(--red-soft); border-color: #fca5a5; color: var(--red); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .notice-banner {
+      background: var(--accent-soft); border: 1px solid #c4b5fd; color: var(--accent-dark);
+      border-radius: 12px; padding: 11px 14px; font-size: 12.8px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 26px; font-weight: 900; margin-top: 6px; }
+    .kpi-sub { font-size: 12px; color: var(--accent); font-weight: 600; margin-top: 4px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .card-head h2 { font-size: 16px; font-weight: 800; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    input, select {
+      font-family: inherit; font-size: 13.5px; color: var(--ink);
+      background: #fff; border: 1px solid #ccc4e8; border-radius: 9px; padding: 8px 10px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(109,40,217,0.12); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #2a1d54; color: #fff; text-align: left; padding: 10px 11px; font-weight: 700; white-space: nowrap; }
+    td { padding: 9px 11px; border-bottom: 1px solid #ebe7f7; vertical-align: middle; }
+    tr:nth-child(even) td { background: #faf9fe; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+    .b-green { background: var(--green-soft); color: var(--green); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-red { background: var(--red-soft); color: var(--red); }
+    .b-purple { background: var(--accent-soft); color: var(--accent-dark); }
+
+    .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .bar-name { width: 170px; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 14px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #6d28d9, #8b5cf6); border-radius: 999px; }
+    .bar-val { width: 110px; text-align: right; font-size: 12.5px; font-weight: 800; color: var(--accent-dark); }
+
+    .pane { display: none; }
+    .pane.active { display: block; }
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; background: #1d1438; color: #fff;
+      padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.2s ease; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .mobile-nav { display: none; }
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main { padding: 14px 12px 76px; }
+      .mobile-nav {
+        display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+        background: #1d1438; padding: 6px; gap: 4px; overflow-x: auto;
+      }
+      .mobile-nav button { flex: 1; min-width: 78px; border: none; background: transparent; color: #d5cdf0; font-size: 11px; font-weight: 700; padding: 8px 4px; border-radius: 8px; }
+      .mobile-nav button.active { background: #8b5cf6; color: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./avatar.jpg" alt="Trung Phan AI" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">TRUNG PHAN LABQC</div>
+          <div class="brand-sub">QLCL &amp; Kết Quả Phân Tích</div>
+        </div>
+      </div>
+      <span class="ver-pill">v1.0.0 · Bản Cộng Đồng Miễn Phí</span>
+      <nav class="nav" id="sideNav">
+        <button class="active" data-tab="dashboard">📊 Tổng Quan Chất Lượng</button>
+        <button data-tab="analysis">🧪 Tính Kết Quả Phân Tích</button>
+        <button data-tab="scales">⚖️ Kiểm Tra Cân &amp; Thiết Bị</button>
+        <button data-tab="chemicals">🧴 Hóa Chất &amp; Hạn Dùng</button>
+        <button data-tab="specs">📐 Ngưỡng Chuẩn &amp; Xuất Phiếu</button>
+        <button data-tab="settings">⚙️ Sao Lưu &amp; Cài Đặt</button>
+      </nav>
+      <div class="sidebar-foot">
+        🔒 <b>Dữ liệu lưu ngay trên máy bạn</b> (`localStorage`), tự kiểm độ lệch 2 lần đo lặp.<br/><br/>
+        ← <a href="./index.html">Về Trang Chủ Trạm AI</a><br/>
+        📦 <a href="./quan-ly-du-lieu-kho.html">App Dữ Liệu &amp; Kho</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="page-title">
+          <h1 id="orgHeader">Phòng Kiểm Soát Chất Lượng &amp; Lab Mẫu</h1>
+          <p>Nhập 2 lần đo lặp · Tự kiểm độ lệch lặp lại · So ngưỡng chuẩn Min–Max · Kiểm tra cân · Xuất phiếu Word</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-soft" onclick="loadSample(true)">🎲 Nạp Dữ Liệu Mẫu</button>
+          <button class="btn btn-primary" onclick="exportLabWord()">📄 Xuất Phiếu KQPT (.doc)</button>
+        </div>
+      </div>
+
+      <div class="notice-banner">
+        <span>🛡️ <b>Trung Phan LabQC v1.0.0 (Chỉ tiêu giả lập tham khảo):</b> Dùng cho phòng Lab, bộ phận QA/QC xưởng thực phẩm, nông nghiệp, vật liệu. Luôn tự hiệu chỉnh ngưỡng Min–Max theo TCVN / tiêu chuẩn nội bộ của đơn vị bạn.</span>
+        <button class="btn btn-sm btn-soft" onclick="switchTab('settings')">💾 Sao lưu JSON</button>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section class="pane active" id="pane-dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+          <div class="card">
+            <div class="card-head">
+              <h2>📊 Tỷ lệ Đạt chuẩn theo từng chỉ tiêu</h2>
+              <span class="badge b-purple" id="dashDate"></span>
+            </div>
+            <div id="specBars"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>🔔 Cảnh báo QLCL &amp; Thiết bị / Hóa chất</h2>
+              <span class="badge b-amber">Rà soát hằng ngày</span>
+            </div>
+            <div id="dashAlerts" style="display:flex; flex-direction:column; gap:10px; font-size:13px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LAB ANALYSIS (KQPT) -->
+      <section class="pane" id="pane-analysis">
+        <div class="card">
+          <div class="card-head"><h2>🧪 Nhập Kết Quả Phân Tích (2 Lần Đo Lặp — Tự Kiểm Sai Số)</h2></div>
+          <div class="form-grid">
+            <label class="field">Ngày phân tích<input type="date" id="anDate" /></label>
+            <label class="field">Mã mẫu / Lô hàng<input id="anLot" placeholder="VD: LO-2612-05" /></label>
+            <label class="field">Chỉ tiêu phân tích<select id="anSpec"></select></label>
+            <label class="field">Kết quả Lần 1<input id="anR1" type="number" step="0.01" value="6.45" /></label>
+            <label class="field">Kết quả Lần 2<input id="anR2" type="number" step="0.01" value="6.52" /></label>
+            <label class="field">Người thực hiện<input id="anUser" placeholder="VD: KTV Minh Anh" value="KTV Minh Anh" /></label>
+          </div>
+          <button class="btn btn-primary" onclick="addAnalysis()">✅ Tính &amp; Lưu Kết Quả Phân Tích</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>📑 Sổ Kết Quả Phân Tích (<span id="anCount">0</span> mẫu)</h2>
+            <div class="top-actions">
+              <button class="btn btn-soft" onclick="exportLabCsv()">⬇️ Xuất Sổ KQPT (.csv)</button>
+              <button class="btn btn-amber" onclick="exportLabWord()">📄 Xuất Phiếu KQPT (.doc)</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ngày</th><th>Mã lô / Mẫu</th><th>Chỉ tiêu</th>
+                  <th class="num">Lần 1</th><th class="num">Lần 2</th><th class="num">Trung bình</th>
+                  <th class="num">Lệch |L1−L2|</th><th>Ngưỡng chuẩn</th><th>Đánh giá</th><th>Xóa</th>
+                </tr>
+              </thead>
+              <tbody id="anTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SCALE / EQUIPMENT CHECK -->
+      <section class="pane" id="pane-scales">
+        <div class="card">
+          <div class="card-head"><h2>⚖️ Nhật Ký Kiểm Tra Cân &amp; Thiết Bị Đo</h2></div>
+          <div class="form-grid">
+            <label class="field">Ngày kiểm tra<input type="date" id="scDate" /></label>
+            <label class="field">Tên thiết bị<input id="scEq" placeholder="VD: Cân phân tích 0.001g" value="Cân kỹ thuật số 01" /></label>
+            <label class="field">Giá trị chuẩn (g / pH)<input id="scStd" type="number" step="0.001" value="100.00" /></label>
+            <label class="field">Giá trị cân đọc được<input id="scRead" type="number" step="0.001" value="100.02" /></label>
+            <label class="field">Sai số tối đa cho phép (±)<input id="scTol" type="number" step="0.001" value="0.05" /></label>
+            <label class="field">Người kiểm tra<input id="scUser" value="KTV Minh Anh" /></label>
+          </div>
+          <button class="btn btn-primary" onclick="addScaleCheck()">✅ Ghi Nhật Ký Kiểm Tra</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>📋 Lịch Sử Kiểm Tra Thiết Bị</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ngày</th><th>Thiết bị</th><th class="num">Giá trị chuẩn</th><th class="num">Giá trị đọc</th>
+                  <th class="num">Sai số thực</th><th class="num">Cho phép (±)</th><th>Kết luận</th><th>Người kiểm</th><th>Xóa</th>
+                </tr>
+              </thead>
+              <tbody id="scTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CHEMICALS & EXPIRY -->
+      <section class="pane" id="pane-chemicals">
+        <div class="card">
+          <div class="card-head"><h2>🧴 Thêm Hóa Chất / Thuốc Thử / Vật Tư Lab</h2></div>
+          <div class="form-grid">
+            <label class="field">Mã hóa chất<input id="chCode" placeholder="VD: HC005" /></label>
+            <label class="field">Tên hóa chất / dung dịch<input id="chName" placeholder="VD: Dung dịch chuẩn pH 7.00" /></label>
+            <label class="field">Tồn hiện tại<input id="chQty" type="number" step="0.1" value="2" /></label>
+            <label class="field">Đơn vị<input id="chUnit" value="chai 500ml" /></label>
+            <label class="field">Tồn tối thiểu<input id="chMin" type="number" step="0.1" value="1" /></label>
+            <label class="field">Hạn sử dụng<input id="chExp" type="date" /></label>
+          </div>
+          <button class="btn btn-primary" onclick="addChem()">➕ Lưu Hóa Chất</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>📦 Tồn Kho &amp; Cảnh Báo Hạn Dùng Hóa Chất</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã</th><th>Tên hóa chất / vật tư</th><th class="num">Tồn hiện tại</th><th>ĐVT</th>
+                  <th class="num">Tối thiểu</th><th>Hạn sử dụng</th><th>Cảnh báo</th><th>Xóa</th>
+                </tr>
+              </thead>
+              <tbody id="chTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SPECS & EXPORTS -->
+      <section class="pane" id="pane-specs">
+        <div class="card">
+          <div class="card-head"><h2>📐 Thêm / Chỉnh Ngưỡng Tiêu Chuẩn Chỉ Tiêu (Min – Max &amp; Độ Lệch Lặp)</h2></div>
+          <div class="form-grid">
+            <label class="field">Tên chỉ tiêu<input id="spName" placeholder="VD: Độ tro (%)" /></label>
+            <label class="field">Đơn vị<input id="spUnit" placeholder="VD: %" value="%" /></label>
+            <label class="field">Ngưỡng dưới (Min)<input id="spMin" type="number" step="0.01" value="0" /></label>
+            <label class="field">Ngưỡng trên (Max)<input id="spMax" type="number" step="0.01" value="15" /></label>
+            <label class="field">Độ lệch lặp tối đa |L1−L2|<input id="spDiff" type="number" step="0.01" value="0.30" /></label>
+          </div>
+          <button class="btn btn-primary" onclick="addSpec()">➕ Thêm Chỉ Tiêu Chuẩn</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>📋 Danh Mục Ngưỡng Chuẩn Đang Áp Dụng</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Chỉ tiêu</th><th>ĐVT</th><th class="num">Min</th><th class="num">Max</th><th class="num">Lệch lặp tối đa</th><th>Xóa</th></tr>
+              </thead>
+              <tbody id="spTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SETTINGS & BACKUP -->
+      <section class="pane" id="pane-settings">
+        <div class="card">
+          <div class="card-head"><h2>⚙️ Thông Tin Phòng Lab / Bộ Phận QLCL</h2></div>
+          <div class="form-grid">
+            <label class="field">Tên đơn vị hiển thị trên phiếu in<input id="cfgOrg" /></label>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Lưu Cài Đặt</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>💾 Sao Lưu &amp; Khôi Phục Dữ Liệu (.json)</h2></div>
+          <div class="top-actions">
+            <button class="btn btn-primary" onclick="backupJson()">⬇️ Tải File Sao Lưu (.json)</button>
+            <label class="btn btn-soft" style="cursor:pointer;">
+              ⬆️ Khôi Phục File (.json)
+              <input type="file" accept=".json" style="display:none;" onchange="restoreJson(event)" />
+            </label>
+            <button class="btn btn-danger" onclick="clearAll()">🗑️ Xóa Trắng Để Nhập Mới</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="mobile-nav" id="mobileNav">
+    <button class="active" data-tab="dashboard">📊 Tổng Quan</button>
+    <button data-tab="analysis">🧪 Phân Tích</button>
+    <button data-tab="scales">⚖️ Kiểm Cân</button>
+    <button data-tab="chemicals">🧴 Hóa Chất</button>
+    <button data-tab="specs">📐 Ngưỡng</button>
+    <button data-tab="settings">⚙️ Sao Lưu</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORE_KEY = "trungphan_labqc_v1";
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const plusDays = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+
+    const DEFAULT_STATE = () => ({
+      settings: { orgName: "Phòng Kiểm Soát Chất Lượng & Lab Mẫu (Trạm AI Bình Dân)" },
+      specs: [
+        { id: "sp1", name: "Độ ẩm mẫu", unit: "%", min: 0, max: 20.0, maxDiff: 0.40 },
+        { id: "sp2", name: "Độ pH dung dịch", unit: "pH", min: 5.5, max: 7.5, maxDiff: 0.15 },
+        { id: "sp3", name: "Chỉ tiêu dinh dưỡng A", unit: "%", min: 14.0, max: 18.0, maxDiff: 0.35 },
+        { id: "sp4", name: "Chỉ tiêu dinh dưỡng B", unit: "%", min: 8.0, max: 12.0, maxDiff: 0.30 }
+      ],
+      analyses: [
+        { id: "a1", date: todayStr, lot: "LO-2612-01", specId: "sp1", r1: 16.4, r2: 16.6, user: "KTV Minh Anh" },
+        { id: "a2", date: todayStr, lot: "LO-2612-01", specId: "sp2", r1: 6.42, r2: 6.48, user: "KTV Minh Anh" },
+        { id: "a3", date: todayStr, lot: "LO-2612-02", specId: "sp3", r1: 15.2, r2: 15.9, user: "KTV Quốc Bảo" },
+        { id: "a4", date: todayStr, lot: "LO-2612-03", specId: "sp1", r1: 21.8, r2: 22.0, user: "KTV Quốc Bảo" },
+        { id: "a5", date: todayStr, lot: "LO-2612-04", specId: "sp4", r1: 9.85, r2: 9.95, user: "KTV Minh Anh" }
+      ],
+      scales: [
+        { id: "s1", date: todayStr, eq: "Cân phân tích 0.001g (#01)", std: 100.0, read: 100.01, tol: 0.05, user: "KTV Minh Anh" },
+        { id: "s2", date: todayStr, eq: "Máy đo pH để bàn (#02)", std: 7.00, read: 7.03, tol: 0.05, user: "KTV Quốc Bảo" },
+        { id: "s3", date: todayStr, eq: "Cân kỹ thuật xưởng (#03)", std: 500.0, read: 500.8, tol: 0.5, user: "KTV Quốc Bảo" }
+      ],
+      chemicals: [
+        { id: "c1", code: "HC001", name: "Dung dịch đệm chuẩn pH 7.00", qty: 3, unit: "chai 500ml", min: 2, exp: plusDays(180) },
+        { id: "c2", code: "HC002", name: "Dung dịch chuẩn độ 0.1N", qty: 1, unit: "chai 1L", min: 2, exp: plusDays(95) },
+        { id: "c3", code: "HC003", name: "Chất chỉ thị màu chuẩn", qty: 2, unit: "lọ 100ml", min: 1, exp: plusDays(18) }
+      ]
+    });
+
+    let state = null;
+    function loadState() {
+      try { const raw = localStorage.getItem(STORE_KEY); if (raw) { state = JSON.parse(raw); return; } } catch {}
+      state = DEFAULT_STATE(); saveState();
+    }
+    function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    function showToast(msg) {
+      const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+    function switchTab(tab) {
+      document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+      document.getElementById("pane-" + tab).classList.add("active");
+      document.querySelectorAll("#sideNav button, #mobileNav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      renderAll();
+    }
+    document.querySelectorAll("#sideNav button, #mobileNav button").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    function evalAnalysis(a) {
+      const sp = state.specs.find(s => s.id === a.specId) || { name: "?", unit: "", min: 0, max: 100, maxDiff: 1 };
+      const avg = (Number(a.r1) + Number(a.r2)) / 2;
+      const diff = Math.abs(Number(a.r1) - Number(a.r2));
+      let status = "PASS", label = "✅ ĐẠT CHUẨN", cls = "b-green";
+      if (diff > sp.maxDiff) { status = "RETEST"; label = "⚠️ LỆCH LẶP — ĐO LẠI"; cls = "b-amber"; }
+      else if (avg < sp.min || avg > sp.max) { status = "FAIL"; label = "❌ KHÔNG ĐẠT"; cls = "b-red"; }
+      return { ...a, sp, avg, diff, status, label, cls };
+    }
+
+    function renderDashboard() {
+      const evals = state.analyses.map(evalAnalysis);
+      const passCnt = evals.filter(e => e.status === "PASS").length;
+      const issueCnt = evals.length - passCnt;
+      const passPct = evals.length ? Math.round((passCnt / evals.length) * 100) : 0;
+      const badScales = state.scales.filter(s => Math.abs(s.read - s.std) > s.tol);
+      const chemWarn = state.chemicals.filter(c => c.qty < c.min || (new Date(c.exp) - Date.now()) / 86400000 <= 30);
+
+      document.getElementById("orgHeader").textContent = state.settings.orgName;
+      document.getElementById("dashDate").textContent = "Ngày " + todayStr;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><div class="kpi-label">Tổng mẫu phân tích</div><div class="kpi-val">${evals.length} mẫu</div><div class="kpi-sub">Đo 2 lần lặp kiểm sai số</div></div>
+        <div class="kpi"><div class="kpi-label">Tỷ lệ Đạt chuẩn</div><div class="kpi-val" style="color:var(--green);">${passPct}%</div><div class="kpi-sub">${passCnt} Đạt · ${issueCnt} Cần xem lại</div></div>
+        <div class="kpi"><div class="kpi-label">Thiết bị / Cân lỗi sai số</div><div class="kpi-val" style="color:${badScales.length ? "var(--red)" : "var(--green)"};">${badScales.length} máy</div><div class="kpi-sub">Tổng lượt kiểm: ${state.scales.length}</div></div>
+        <div class="kpi"><div class="kpi-label">Hóa chất cảnh báo</div><div class="kpi-val" style="color:${chemWarn.length ? "var(--amber)" : "var(--green)"};">${chemWarn.length} loại</div><div class="kpi-sub">Sắp hết hạn ≤30 ngày hoặc thiếu tồn</div></div>
+      `;
+
+      document.getElementById("specBars").innerHTML = state.specs.map(sp => {
+        const sub = evals.filter(e => e.specId === sp.id);
+        const ok = sub.filter(e => e.status === "PASS").length;
+        const pct = sub.length ? Math.round((ok / sub.length) * 100) : 0;
+        return `<div class="bar-row">
+          <div class="bar-name">${sp.name}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <div class="bar-val">${ok}/${sub.length} đạt (${pct}%)</div>
+        </div>`;
+      }).join("");
+
+      const alerts = [];
+      evals.filter(e => e.status !== "PASS").forEach(e => {
+        alerts.push(`<div style="background:${e.status==="RETEST"?"var(--amber-soft)":"var(--red-soft)"};color:${e.status==="RETEST"?"#92400e":"var(--red)"};padding:10px 12px;border-radius:10px;">${e.label}: Lô <b>${e.lot}</b> (${e.sp.name}) — TB ${e.avg.toFixed(2)}, lệch lặp ${e.diff.toFixed(2)}.</div>`);
+      });
+      badScales.forEach(s => {
+        alerts.push(`<div style="background:var(--red-soft);color:var(--red);padding:10px 12px;border-radius:10px;">⚖️ <b>${s.eq}</b> vượt sai số cho phép (±${s.tol}) — cần hiệu chuẩn ngay!</div>`);
+      });
+      chemWarn.forEach(c => {
+        alerts.push(`<div style="background:var(--amber-soft);color:#92400e;padding:10px 12px;border-radius:10px;">🧴 <b>${c.code} (${c.name})</b>: tồn ${c.qty} (tối thiểu ${c.min}) · HSD ${c.exp}.</div>`);
+      });
+      if (!alerts.length) alerts.push(`<div style="background:var(--green-soft);color:var(--green);padding:10px 12px;border-radius:10px;">✅ Tất cả mẫu phân tích, cân và hóa chất đều đạt chuẩn!</div>`);
+      document.getElementById("dashAlerts").innerHTML = alerts.join("");
+    }
+
+    function renderAnalysis() {
+      document.getElementById("anSpec").innerHTML = state.specs.map(s => `<option value="${s.id}">${s.name} (${s.min}–${s.max} ${s.unit} | lệch ≤${s.maxDiff})</option>`).join("");
+      const evals = state.analyses.map(evalAnalysis);
+      document.getElementById("anCount").textContent = evals.length;
+      document.getElementById("anTbody").innerHTML = evals.slice().reverse().map(e => `<tr>
+        <td>${e.date}</td><td><b>${e.lot}</b></td><td><b>${e.sp.name}</b></td>
+        <td class="num">${e.r1}</td><td class="num">${e.r2}</td>
+        <td class="num" style="color:var(--accent-dark);">${e.avg.toFixed(2)} ${e.sp.unit}</td>
+        <td class="num">${e.diff.toFixed(2)}</td>
+        <td>${e.sp.min}–${e.sp.max} ${e.sp.unit}</td>
+        <td><span class="badge ${e.cls}">${e.label}</span></td>
+        <td><button class="btn btn-sm btn-danger" onclick="delAn('${e.id}')">Xóa</button></td>
+      </tr>`).join("");
+    }
+
+    window.addAnalysis = function() {
+      const date = document.getElementById("anDate").value || todayStr;
+      const lot = document.getElementById("anLot").value.trim().toUpperCase() || ("LO-" + (state.analyses.length + 1));
+      const specId = document.getElementById("anSpec").value;
+      const r1 = Number(document.getElementById("anR1").value);
+      const r2 = Number(document.getElementById("anR2").value);
+      const user = document.getElementById("anUser").value.trim() || "KTV";
+      if (Number.isNaN(r1) || Number.isNaN(r2)) return showToast("⚠️ Vui lòng nhập số hợp lệ cho Lần 1 và Lần 2!");
+      state.analyses.push({ id: "a" + Date.now(), date, lot, specId, r1, r2, user });
+      saveState(); document.getElementById("anLot").value = ""; renderAll();
+      showToast("✅ Đã tính trung bình & đối chiếu ngưỡng chuẩn!");
+    };
+    window.delAn = function(id) { state.analyses = state.analyses.filter(a => a.id !== id); saveState(); renderAll(); };
+
+    function renderScales() {
+      document.getElementById("scTbody").innerHTML = state.scales.slice().reverse().map(s => {
+        const err = Math.abs(Number(s.read) - Number(s.std));
+        const ok = err <= Number(s.tol);
+        return `<tr>
+          <td>${s.date}</td><td><b>${s.eq}</b></td><td class="num">${s.std}</td><td class="num">${s.read}</td>
+          <td class="num" style="color:${ok?"var(--green)":"var(--red)"};">${err.toFixed(3)}</td>
+          <td class="num">±${s.tol}</td>
+          <td><span class="badge ${ok?"b-green":"b-red"}">${ok ? "✓ ĐẠT" : "✗ HIỆU CHUẨN"}</span></td>
+          <td>${s.user}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="delSc('${s.id}')">Xóa</button></td>
+        </tr>`;
+      }).join("");
+    }
+    window.addScaleCheck = function() {
+      const date = document.getElementById("scDate").value || todayStr;
+      const eq = document.getElementById("scEq").value.trim();
+      const std = Number(document.getElementById("scStd").value);
+      const read = Number(document.getElementById("scRead").value);
+      const tol = Number(document.getElementById("scTol").value);
+      const user = document.getElementById("scUser").value.trim() || "KTV";
+      if (!eq) return showToast("⚠️ Nhập tên thiết bị!");
+      state.scales.push({ id: "s" + Date.now(), date, eq, std, read, tol, user });
+      saveState(); renderAll(); showToast("✅ Đã ghi nhật ký kiểm tra cân!");
+    };
+    window.delSc = function(id) { state.scales = state.scales.filter(s => s.id !== id); saveState(); renderAll(); };
+
+    function renderChems() {
+      document.getElementById("chTbody").innerHTML = state.chemicals.map(c => {
+        const daysLeft = Math.ceil((new Date(c.exp) - Date.now()) / 86400000);
+        const low = Number(c.qty) < Number(c.min);
+        const expSoon = daysLeft <= 30;
+        const badge = expSoon ? `<span class="badge b-red">⏰ Còn ${daysLeft} ngày hết hạn</span>` : low ? `<span class="badge b-amber">⚠️ Dưới định mức</span>` : `<span class="badge b-green">✓ Sẵn sàng</span>`;
+        return `<tr>
+          <td><b>${c.code}</b></td><td><b>${c.name}</b></td><td class="num">${c.qty}</td><td>${c.unit}</td>
+          <td class="num">${c.min}</td><td>${c.exp}</td><td>${badge}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="delCh('${c.id}')">Xóa</button></td>
+        </tr>`;
+      }).join("");
+    }
+    window.addChem = function() {
+      const code = document.getElementById("chCode").value.trim().toUpperCase() || ("HC" + (state.chemicals.length + 1));
+      const name = document.getElementById("chName").value.trim();
+      const qty = Number(document.getElementById("chQty").value || 0);
+      const unit = document.getElementById("chUnit").value.trim() || "chai";
+      const min = Number(document.getElementById("chMin").value || 1);
+      const exp = document.getElementById("chExp").value || plusDays(120);
+      if (!name) return showToast("⚠️ Nhập tên hóa chất!");
+      state.chemicals.push({ id: "c" + Date.now(), code, name, qty, unit, min, exp });
+      saveState(); document.getElementById("chCode").value = ""; document.getElementById("chName").value = "";
+      renderAll(); showToast("✅ Đã thêm hóa chất " + code);
+    };
+    window.delCh = function(id) { state.chemicals = state.chemicals.filter(c => c.id !== id); saveState(); renderAll(); };
+
+    function renderSpecs() {
+      document.getElementById("spTbody").innerHTML = state.specs.map(s => `<tr>
+        <td><b>${s.name}</b></td><td>${s.unit}</td><td class="num">${s.min}</td><td class="num">${s.max}</td><td class="num">≤ ${s.maxDiff}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="delSp('${s.id}')">Xóa</button></td>
+      </tr>`).join("");
+    }
+    window.addSpec = function() {
+      const name = document.getElementById("spName").value.trim();
+      const unit = document.getElementById("spUnit").value.trim() || "%";
+      const min = Number(document.getElementById("spMin").value || 0);
+      const max = Number(document.getElementById("spMax").value || 100);
+      const maxDiff = Number(document.getElementById("spDiff").value || 0.3);
+      if (!name) return showToast("⚠️ Nhập tên chỉ tiêu!");
+      state.specs.push({ id: "sp" + Date.now(), name, unit, min, max, maxDiff });
+      saveState(); document.getElementById("spName").value = ""; renderAll();
+      showToast("✅ Đã thêm chỉ tiêu chuẩn!");
+    };
+    window.delSp = function(id) { state.specs = state.specs.filter(s => s.id !== id); saveState(); renderAll(); };
+
+    function dl(name, content, mime) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = name; a.click();
+    }
+    window.exportLabCsv = function() {
+      const evals = state.analyses.map(evalAnalysis);
+      const lines = ["Ngay,MaLo,ChiTieu,Lan1,Lan2,TrungBinh,LechLap,NguongMin,NguongMax,DanhGia,NguoiThucHien"];
+      evals.forEach(e => lines.push([e.date, e.lot, `"${e.sp.name}"`, e.r1, e.r2, e.avg.toFixed(2), e.diff.toFixed(2), e.sp.min, e.sp.max, `"${e.label}"`, `"${e.user}"`].join(",")));
+      dl(`SO_KQPT_${todayStr}.csv`, "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8;");
+      showToast("⬇️ Đã xuất Sổ KQPT (.csv)!");
+    };
+    window.exportLabWord = function() {
+      const evals = state.analyses.map(evalAnalysis);
+      const html = `<html><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",serif;font-size:13pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #333;padding:6px 8px;}th{background:#f0eef9;}.r{text-align:right;}</style></head><body>
+        <h2 style="text-align:center;">PHIẾU TỔNG HỢP KẾT QUẢ PHÂN TÍCH (QLCL)</h2>
+        <p style="text-align:center;">Đơn vị: <b>${state.settings.orgName}</b> · Ngày xuất: ${todayStr}</p>
+        <table><thead><tr><th>Ngày</th><th>Mã lô</th><th>Chỉ tiêu</th><th>Lần 1</th><th>Lần 2</th><th>Trung bình</th><th>Lệch lặp</th><th>Kết luận</th></tr></thead><tbody>
+        ${evals.map(e=>`<tr><td>${e.date}</td><td>${e.lot}</td><td>${e.sp.name}</td><td class="r">${e.r1}</td><td class="r">${e.r2}</td><td class="r"><b>${e.avg.toFixed(2)} ${e.sp.unit}</b></td><td class="r">${e.diff.toFixed(2)}</td><td>${e.label}</td></tr>`).join("")}
+        </tbody></table><p style="margin-top:16px;"><i>* Lưu ý: Kết quả cần có chữ ký kiểm duyệt của phụ trách phòng thí nghiệm / bộ phận QLCL trước khi phát hành chính thức.</i></p></body></html>`;
+      dl(`PHIEU_KQPT_${todayStr}.doc`, "\uFEFF" + html, "application/msword;charset=utf-8;");
+      showToast("📄 Đã xuất Phiếu KQPT Word (.doc)!");
+    };
+
+    window.loadSample = function(ask) {
+      if (ask && !confirm("Nạp lại dữ liệu mẫu sạch cho phòng Lab / QLCL?")) return;
+      state = DEFAULT_STATE(); saveState(); renderAll(); showToast("🎲 Đã nạp dữ liệu mẫu!");
+    };
+    window.saveSettings = function() { state.settings.orgName = document.getElementById("cfgOrg").value.trim() || "Phòng Lab Mẫu"; saveState(); renderAll(); showToast("💾 Đã lưu cài đặt!"); };
+    window.backupJson = function() { dl(`SAO_LUU_LABQC_${todayStr}.json`, JSON.stringify(state, null, 2), "application/json"); showToast("⬇️ Đã tải file sao lưu JSON!"); };
+    window.restoreJson = function(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { const o = JSON.parse(r.result); if (!o.specs || !o.analyses) throw 0; state = o; saveState(); renderAll(); showToast("✅ Đã khôi phục dữ liệu!"); } catch { showToast("⚠️ File JSON không hợp lệ!"); } };
+      r.readAsText(f, "utf-8");
+    };
+    window.clearAll = function() {
+      if (!confirm("Xóa dữ liệu mẫu để nhập dữ liệu thực tế của đơn vị bạn?")) return;
+      state.analyses = []; state.scales = []; state.chemicals = []; saveState(); renderAll(); showToast("🗑️ Đã làm trống!");
+    };
+
+    function renderAll() {
+      renderDashboard();
+      renderAnalysis();
+      renderScales();
+      renderChems();
+      renderSpecs();
+      document.getElementById("cfgOrg").value = state.settings.orgName;
+    }
+
+    document.getElementById("anDate").value = todayStr;
+    document.getElementById("scDate").value = todayStr;
+    document.getElementById("chExp").value = plusDays(120);
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
